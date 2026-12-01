@@ -1,0 +1,19 @@
+# Python cache and local environments
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.env
+.env.*
+
+# Generated outputs and sample queries
+outputs/
+examples/
+docs/
+
+# The unpacked images below are included; this archive duplicates them.
+data/images.zip
+
+# Local tool configuration
+.agents/
+.codex/

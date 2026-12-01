@@ -1,0 +1,29 @@
+{
+  "weights": {
+    "hsv": 0.06666666666666667,
+    "moments": 0.06666666666666667,
+    "spatial": 0.06666666666666667,
+    "geometry": 0.16666666666666666,
+    "profile": 0.16666666666666666,
+    "fourier": 0.16666666666666666,
+    "glcm": 0.15,
+    "lbp": 0.15
+  },
+  "family_weights": {
+    "color": 0.2,
+    "shape": 0.5,
+    "texture": 0.3
+  },
+  "goal": "Hit@5",
+  "selection": "Best observed among 36 family-grid candidates (0.1 increments, minimum 0.1 per family) on the current 939 evaluable queries; selected in four of five species-level resampling folds. Exploratory, not a global optimum.",
+  "full_index_evaluation": {
+    "query_count": 939,
+    "gallery_size": 1000,
+    "exclude_exact_query": true,
+    "Top1": 0.2630457933972311,
+    "Hit@5": 0.47177848775292863,
+    "P@5": 0.1235356762513312,
+    "Recall@5": 0.21876109336173233,
+    "mAP@5": 0.1593524434978109
+  }
+}
