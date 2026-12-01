@@ -9,7 +9,6 @@ src/                 Mã Python: tiền xử lý, trích đặc trưng, lập ch
 data/images/         1.000 ảnh PNG gốc của bộ dữ liệu
 data/fish_features.sqlite  Vector đặc trưng và thông tin ảnh
 data/optimized_weights.json  Trọng số thử nghiệm 20/50/30
-data/images.zip      Bản nén ảnh gốc
 examples/            Ảnh thử nghiệm trên máy cá nhân (không tải lên GitHub)
 outputs/             Kết quả chạy được tạo trên máy cá nhân
 ```
