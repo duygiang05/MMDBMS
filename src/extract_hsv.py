@@ -14,7 +14,6 @@ from PIL import Image
 
 from preview_mask import segment_fish
 
-
 NAME_RE = re.compile(r"^species_(\d+)_(.+)_(\d+)$", re.IGNORECASE)
 H_BINS, S_BINS, V_BINS = 12, 4, 4
 DIMENSION = H_BINS * S_BINS * V_BINS
@@ -68,7 +67,9 @@ def main(folder: Path, species_ids: list[int], output: Path, distances_path: Pat
         records.append((path.name, int(mask.sum()), hist))
         top = np.argsort(hist)[-3:][::-1]
         bins = ", ".join(f"bin {k}={hist[k]:.4f}" for k in top)
-        print(f"{path.name} | pixel cá={int(mask.sum())}, bbox={bbox}, tổng={hist.sum():.6f} | {bins}")
+        print(
+            f"{path.name} | pixel cá={int(mask.sum())}, bbox={bbox}, tổng={hist.sum():.6f} | {bins}"
+        )
 
     if not records:
         raise SystemExit("Không có ảnh để trích đặc trưng")
@@ -84,8 +85,13 @@ def main(folder: Path, species_ids: list[int], output: Path, distances_path: Pat
         writer = csv.writer(stream)
         writer.writerow(["query\\candidate"] + [name for name, _, _ in records])
         for query_name, _, query_hist in records:
-            writer.writerow([query_name] + [f"{hellinger(query_hist, candidate_hist):.4f}"
-                                            for _, _, candidate_hist in records])
+            writer.writerow(
+                [query_name]
+                + [
+                    f"{hellinger(query_hist, candidate_hist):.4f}"
+                    for _, _, candidate_hist in records
+                ]
+            )
     print(f"Đã lưu vector: {output.resolve()}")
     print(f"Đã lưu ma trận Hellinger: {distances_path.resolve()}")
 
@@ -95,6 +101,8 @@ if __name__ == "__main__":
     parser.add_argument("folder", type=Path)
     parser.add_argument("--species", type=int, nargs="+", default=[3, 22, 105, 320, 368])
     parser.add_argument("--csv", type=Path, default=Path("outputs/samples/hsv_vectors_sample.csv"))
-    parser.add_argument("--distances", type=Path, default=Path("outputs/samples/hsv_distances_sample.csv"))
+    parser.add_argument(
+        "--distances", type=Path, default=Path("outputs/samples/hsv_distances_sample.csv")
+    )
     args = parser.parse_args()
     main(args.folder, args.species, args.csv, args.distances)

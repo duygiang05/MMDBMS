@@ -13,7 +13,6 @@ from PIL import Image
 
 from preview_mask import segment_fish
 
-
 NAME_RE = re.compile(r"^species_(\d+)_(.+)_(\d+)$", re.IGNORECASE)
 FIELDS = ["mu_R", "mu_G", "mu_B", "sigma_R", "sigma_G", "sigma_B", "tau_R", "tau_G", "tau_B"]
 
@@ -43,8 +42,9 @@ def report_distance(a: np.ndarray, b: np.ndarray) -> float:
     """Đúng phép thử ở mục 2.3.3.4: RMS ba kênh cho mỗi nhóm, rồi TB ba nhóm."""
     if a.shape != (9,) or b.shape != (9,):
         raise ValueError("Cần hai vector 9 chiều")
-    groups = [np.sqrt(np.mean((a[start:start + 3] - b[start:start + 3])**2))
-              for start in (0, 3, 6)]
+    groups = [
+        np.sqrt(np.mean((a[start : start + 3] - b[start : start + 3]) ** 2)) for start in (0, 3, 6)
+    ]
     return float(np.mean(groups))
 
 
@@ -88,8 +88,10 @@ def main(folder: Path, species_ids: list[int], output: Path, distances_path: Pat
         writer = csv.writer(stream)
         writer.writerow(["query\\candidate"] + [name for name, _, _ in records])
         for name_a, _, vector_a in records:
-            writer.writerow([name_a] + [f"{report_distance(vector_a, vector_b):.4f}"
-                                        for _, _, vector_b in records])
+            writer.writerow(
+                [name_a]
+                + [f"{report_distance(vector_a, vector_b):.4f}" for _, _, vector_b in records]
+            )
     print(f"Đã lưu vector: {output.resolve()}")
     print(f"Đã lưu ma trận khoảng cách: {distances_path.resolve()}")
 
@@ -98,7 +100,11 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("folder", type=Path)
     parser.add_argument("--species", type=int, nargs="+", default=[3, 22, 105, 320, 368])
-    parser.add_argument("--csv", type=Path, default=Path("outputs/samples/color_moments_sample.csv"))
-    parser.add_argument("--distances", type=Path, default=Path("outputs/samples/color_moments_distances_sample.csv"))
+    parser.add_argument(
+        "--csv", type=Path, default=Path("outputs/samples/color_moments_sample.csv")
+    )
+    parser.add_argument(
+        "--distances", type=Path, default=Path("outputs/samples/color_moments_distances_sample.csv")
+    )
     args = parser.parse_args()
     main(args.folder, args.species, args.csv, args.distances)

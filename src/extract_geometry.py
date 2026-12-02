@@ -14,7 +14,6 @@ from PIL import Image
 
 from preview_mask import segment_fish
 
-
 NAME_RE = re.compile(r"^species_(\d+)_(.+)_(\d+)$", re.IGNORECASE)
 
 
@@ -69,18 +68,40 @@ def main(folder: Path, species_ids: list[int], output: Path):
             image = source.convert("RGB")
         mask, bbox, _ = segment_fish(image)
         width, height, area, hull_area, ar, solidity, extent = geometry_features(mask, bbox)
-        print(f"{path.name}\n  bbox={width}x{height}, A={area}, AH={hull_area}"
-              f"\n  AR={ar:.4f}, Solidity={solidity:.4f}, Extent={extent:.4f}")
-        rows.append([path.name, width, height, area, hull_area, f"{ar:.10f}",
-                     f"{solidity:.10f}", f"{extent:.10f}"])
+        print(
+            f"{path.name}\n  bbox={width}x{height}, A={area}, AH={hull_area}"
+            f"\n  AR={ar:.4f}, Solidity={solidity:.4f}, Extent={extent:.4f}"
+        )
+        rows.append(
+            [
+                path.name,
+                width,
+                height,
+                area,
+                hull_area,
+                f"{ar:.10f}",
+                f"{solidity:.10f}",
+                f"{extent:.10f}",
+            ]
+        )
 
     if not rows:
         raise SystemExit("Không có ảnh để trích hình học")
     output.parent.mkdir(parents=True, exist_ok=True)
     with output.open("w", encoding="utf-8-sig", newline="") as stream:
         writer = csv.writer(stream)
-        writer.writerow(["file", "bbox_width", "bbox_height", "area_A", "hull_area_AH",
-                         "aspect_ratio", "solidity", "extent"])
+        writer.writerow(
+            [
+                "file",
+                "bbox_width",
+                "bbox_height",
+                "area_A",
+                "hull_area_AH",
+                "aspect_ratio",
+                "solidity",
+                "extent",
+            ]
+        )
         writer.writerows(rows)
     print(f"Đã lưu bảng hình học: {output.resolve()}")
 

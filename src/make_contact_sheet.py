@@ -10,7 +10,6 @@ from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageOps
 
-
 NAME_RE = re.compile(r"^species_(\d+)_(.+)_(\d+)$", re.IGNORECASE)
 N_SAMPLES = 30
 COLUMNS = 5
@@ -56,8 +55,12 @@ def create_sheet(folder: Path, output: Path) -> None:
 
     output.parent.mkdir(parents=True, exist_ok=True)
     canvas.save(output, quality=92)
-    print(f"Đã tạo {output.resolve()} với {len(selected)} ảnh thuộc {len(selected)} nhóm tên khác nhau.")
-    print("Xem bằng mắt: mỗi ô một cá, nền trắng, thân ngang, đầu hướng trái, kích thước cá tương đồng.")
+    print(
+        f"Đã tạo {output.resolve()} với {len(selected)} ảnh thuộc {len(selected)} nhóm tên khác nhau."
+    )
+    print(
+        "Xem bằng mắt: mỗi ô một cá, nền trắng, thân ngang, đầu hướng trái, kích thước cá tương đồng."
+    )
 
 
 if __name__ == "__main__":

@@ -9,11 +9,14 @@ venv/
 # Generated outputs and sample queries
 outputs/
 examples/
-docs/
+docs/*
+!docs/database_v3.md
 
 # The unpacked images below are included; this archive duplicates them.
 data/images.zip
+data/fish_features_v2.sqlite
 
 # Local tool configuration
 .agents/
 .codex/
+data/query_history/

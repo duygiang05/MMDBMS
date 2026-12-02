@@ -11,7 +11,6 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageOps
 from scipy import ndimage
 
-
 WHITE_THRESHOLD = 245
 NAME_RE = re.compile(r"^species_(\d+)_(.+)_(\d+)$", re.IGNORECASE)
 THUMB_SIZE = (320, 160)
@@ -93,7 +92,9 @@ def make_preview(folder: Path, species_ids: list[int], output: Path):
             canvas.paste(thumb, (x, y))
         area = int(mask.sum())
         fraction = area / (image.width * image.height)
-        description = f"{path.name[:62]} | A={area} ({fraction:.1%}), bbox={bbox}, bo qua={rejected:.1%}"
+        description = (
+            f"{path.name[:62]} | A={area} ({fraction:.1%}), bbox={bbox}, bo qua={rejected:.1%}"
+        )
         label.text((8, y + THUMB_SIZE[1] + 2), description[:125], fill="black")
         print(description)
 

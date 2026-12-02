@@ -14,7 +14,6 @@ from PIL import Image
 
 from preview_mask import segment_fish
 
-
 NAME_RE = re.compile(r"^species_(\d+)_(.+)_(\d+)$", re.IGNORECASE)
 N_SAMPLES = 256  # Cấu hình thử: ví dụ báo cáo có chỉ số 0, 32, ..., 224.
 
@@ -68,6 +67,7 @@ def contour_profile(mask: np.ndarray, n_samples: int = N_SAMPLES):
 def save_plot(records, path: Path):
     # Import khi thực sự cần vẽ; vector CSV vẫn có thể dùng độc lập.
     import matplotlib
+
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
 
@@ -76,8 +76,12 @@ def save_plot(records, path: Path):
         match = NAME_RE.fullmatch(Path(name).stem)
         label = f"species_{match.group(1)}" if match else name[:24]
         ax.plot(np.arange(len(profile)), profile, label=label, linewidth=1.35)
-    ax.set(xlabel="Chỉ số điểm trên contour (0–255)", ylabel="Khoảng cách tới tâm / bán kính TB",
-           title="Centroid Distance Profile - năm ảnh cá mẫu", xlim=(0, N_SAMPLES - 1))
+    ax.set(
+        xlabel="Chỉ số điểm trên contour (0–255)",
+        ylabel="Khoảng cách tới tâm / bán kính TB",
+        title="Centroid Distance Profile - năm ảnh cá mẫu",
+        xlim=(0, N_SAMPLES - 1),
+    )
     ax.grid(alpha=0.25)
     ax.legend()
     fig.tight_layout()
@@ -106,21 +110,31 @@ def main(folder: Path, species_ids: list[int], output: Path, plot_path: Path):
             image = source.convert("RGB")
         mask, _, _ = segment_fish(image)
         center, perimeter, mean_radius, profile, sampled = contour_profile(mask)
-        assert profile.shape == (N_SAMPLES,) and np.isfinite(profile).all() and np.isclose(profile.mean(), 1)
+        assert (
+            profile.shape == (N_SAMPLES,)
+            and np.isfinite(profile).all()
+            and np.isclose(profile.mean(), 1)
+        )
         records.append((path.name, center, perimeter, mean_radius, profile))
-        print(f"{path.name}\n  tâm=({center[0]:.2f}, {center[1]:.2f}), chu vi={perimeter:.2f}, "
-              f"bán kính TB={mean_radius:.2f}, P[0]={profile[0]:.4f}, P[32]={profile[32]:.4f}")
+        print(
+            f"{path.name}\n  tâm=({center[0]:.2f}, {center[1]:.2f}), chu vi={perimeter:.2f}, "
+            f"bán kính TB={mean_radius:.2f}, P[0]={profile[0]:.4f}, P[32]={profile[32]:.4f}"
+        )
 
     if not records:
         raise SystemExit("Không có ảnh để trích Contour Profile")
     output.parent.mkdir(parents=True, exist_ok=True)
     with output.open("w", encoding="utf-8-sig", newline="") as stream:
         writer = csv.writer(stream)
-        writer.writerow(["file", "centroid_x", "centroid_y", "perimeter", "mean_radius"] +
-                        [f"p{i:03d}" for i in range(N_SAMPLES)])
+        writer.writerow(
+            ["file", "centroid_x", "centroid_y", "perimeter", "mean_radius"]
+            + [f"p{i:03d}" for i in range(N_SAMPLES)]
+        )
         for name, center, perimeter, radius, profile in records:
-            writer.writerow([name, f"{center[0]:.8f}", f"{center[1]:.8f}", f"{perimeter:.8f}",
-                             f"{radius:.8f}"] + [f"{v:.10f}" for v in profile])
+            writer.writerow(
+                [name, f"{center[0]:.8f}", f"{center[1]:.8f}", f"{perimeter:.8f}", f"{radius:.8f}"]
+                + [f"{v:.10f}" for v in profile]
+            )
     save_plot(records, plot_path)
     print(f"Đã lưu vector: {output.resolve()}")
     print(f"Đã lưu đồ thị: {plot_path.resolve()}")
@@ -130,7 +144,11 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("folder", type=Path)
     parser.add_argument("--species", type=int, nargs="+", default=[3, 22, 105, 320, 368])
-    parser.add_argument("--csv", type=Path, default=Path("outputs/samples/contour_profiles_sample.csv"))
-    parser.add_argument("--plot", type=Path, default=Path("outputs/samples/contour_profiles_sample.png"))
+    parser.add_argument(
+        "--csv", type=Path, default=Path("outputs/samples/contour_profiles_sample.csv")
+    )
+    parser.add_argument(
+        "--plot", type=Path, default=Path("outputs/samples/contour_profiles_sample.png")
+    )
     args = parser.parse_args()
     main(args.folder, args.species, args.csv, args.plot)

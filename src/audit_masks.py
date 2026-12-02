@@ -24,8 +24,17 @@ def audit(folder: Path, output: Path) -> int:
 
     rows = []
     for path in paths:
-        row = {"file": path.name, "area": "", "area_pct": "", "bbox": "", "bbox_w": "",
-               "bbox_h": "", "discarded_pct": "", "status": "OK", "reason": ""}
+        row = {
+            "file": path.name,
+            "area": "",
+            "area_pct": "",
+            "bbox": "",
+            "bbox_w": "",
+            "bbox_h": "",
+            "discarded_pct": "",
+            "status": "OK",
+            "reason": "",
+        }
         reasons = []
         try:
             with Image.open(path) as source:
@@ -42,8 +51,14 @@ def audit(folder: Path, output: Path) -> int:
                 reasons.append("bounding box qua nho")
             if discarded > 0.02:
                 reasons.append("bo qua tren 2% pixel khac nen")
-            row.update(area=area, area_pct=f"{area_pct:.5f}", bbox=f"{x0},{y0},{x1},{y1}",
-                       bbox_w=bw, bbox_h=bh, discarded_pct=f"{discarded:.5f}")
+            row.update(
+                area=area,
+                area_pct=f"{area_pct:.5f}",
+                bbox=f"{x0},{y0},{x1},{y1}",
+                bbox_w=bw,
+                bbox_h=bh,
+                discarded_pct=f"{discarded:.5f}",
+            )
         except (OSError, ValueError) as exc:
             reasons.append(f"khong tach duoc ca: {type(exc).__name__}: {exc}")
         if reasons:
@@ -55,12 +70,26 @@ def audit(folder: Path, output: Path) -> int:
     if areas:
         median = statistics.median(areas)
         for row in rows:
-            if row["area"] != "" and (int(row["area"]) < 0.5 * median or int(row["area"]) > 1.5 * median):
+            if row["area"] != "" and (
+                int(row["area"]) < 0.5 * median or int(row["area"]) > 1.5 * median
+            ):
                 row["status"] = "REVIEW"
-                row["reason"] += ("; " if row["reason"] else "") + "dien tich lech hon 50% so voi trung vi"
+                row["reason"] += (
+                    "; " if row["reason"] else ""
+                ) + "dien tich lech hon 50% so voi trung vi"
 
     output.parent.mkdir(parents=True, exist_ok=True)
-    fields = ["file", "area", "area_pct", "bbox", "bbox_w", "bbox_h", "discarded_pct", "status", "reason"]
+    fields = [
+        "file",
+        "area",
+        "area_pct",
+        "bbox",
+        "bbox_w",
+        "bbox_h",
+        "discarded_pct",
+        "status",
+        "reason",
+    ]
     with output.open("w", encoding="utf-8-sig", newline="") as stream:
         writer = csv.DictWriter(stream, fieldnames=fields)
         writer.writeheader()
@@ -69,7 +98,9 @@ def audit(folder: Path, output: Path) -> int:
     flagged = [r for r in rows if r["status"] == "REVIEW"]
     print(f"Da xu ly: {len(rows)} anh; mask can xem lai: {len(flagged)}")
     if areas:
-        print(f"Dien tich mask: min={min(areas)}, trung vi={statistics.median(areas):.0f}, max={max(areas)} pixel")
+        print(
+            f"Dien tich mask: min={min(areas)}, trung vi={statistics.median(areas):.0f}, max={max(areas)} pixel"
+        )
     for row in flagged[:10]:
         print(f"REVIEW: {row['file']} | {row['reason']}")
     if len(flagged) > 10:
