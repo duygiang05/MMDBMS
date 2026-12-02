@@ -21,13 +21,13 @@ REGIONS = 6
 def spatial_histograms(image: Image.Image, mask: np.ndarray, bbox: tuple[int, int, int, int]):
     """R1-R3 ở hàng trên, R4-R6 ở hàng dưới; chỉ đếm pixel cá.
 
-    Mốc chia trong bbox nửa mở: x0, x0+floor(W/3), x0+2*floor(W/3), x1;
-    y0, y0+floor(H/2), y1. Phần dư nằm ở cột/hàng cuối.
+    Mốc chia trong bbox nửa mở: x0+floor(k*W/3), k=0..3;
+    y0+floor(k*H/2), k=0..2, để tái lập các bảng thực nghiệm trong báo cáo.
     """
     x0, y0, x1, y1 = bbox
     w, h = x1 - x0, y1 - y0
-    xcuts = [x0, x0 + w // 3, x0 + 2 * (w // 3), x1]
-    ycuts = [y0, y0 + h // 2, y1]
+    xcuts = [x0 + k * w // 3 for k in range(4)]
+    ycuts = [y0 + k * h // 2 for k in range(3)]
     histograms = []
     counts = []
     for row in range(2):
