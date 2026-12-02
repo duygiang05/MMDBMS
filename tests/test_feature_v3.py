@@ -10,6 +10,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 import numpy as np
+from PIL import Image
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "src"))
@@ -22,10 +23,18 @@ from build_database import (
     process_image,
 )
 from evaluate_retrieval import main as evaluate_main  # noqa: E402
+from extract_spatial_hsv import spatial_histograms  # noqa: E402
 from search_fish import detect_version, extract_query, read_index  # noqa: E402
 
 
 class FeatureV3Tests(unittest.TestCase):
+    def test_spatial_regions_distribute_remainder_by_fractional_boundaries(self):
+        image = Image.new("RGB", (5, 2), (255, 0, 0))
+        mask = np.ones((2, 5), dtype=bool)
+        regions, counts = spatial_histograms(image, mask, (0, 0, 5, 2))
+        self.assertEqual(counts, [1, 2, 2, 1, 2, 2])
+        np.testing.assert_allclose(regions.sum(axis=1), 1)
+
     def test_v3_base_features_match_v1_exactly(self):
         self.assertNotEqual(V3_SIGNATURE, SIGNATURE)
         self.assertNotEqual(V3_SIGNATURE, V2_SIGNATURE)
@@ -96,7 +105,7 @@ class FeatureV3Tests(unittest.TestCase):
             self.assertEqual(len(csv_path.read_text(encoding="utf-8-sig").splitlines()), 6)
             record.assert_called_once()
 
-    def test_all_stored_vectors_change_only_glcm_from_v1(self):
+    def test_stored_unaffected_groups_match_reference_databases(self):
         paths = [ROOT / f"data/fish_features{suffix}.sqlite" for suffix in ("", "_v2", "_v3")]
         if not all(path.is_file() for path in paths):
             self.skipTest("Cần đủ DB v1, v2 và v3")
@@ -109,7 +118,6 @@ class FeatureV3Tests(unittest.TestCase):
                 JOIN main.features f ON f.image_id=i.id
                 JOIN v1.features g ON g.image_id=a.id
                 WHERE f.hsv_hist=g.hsv_hist AND f.color_moments=g.color_moments
-                  AND f.spatial_hsv=g.spatial_hsv
                   AND f.aspect_ratio=g.aspect_ratio AND f.solidity=g.solidity
                   AND f.extent=g.extent AND f.contour_profile=g.contour_profile
                   AND f.fourier_descriptor=g.fourier_descriptor

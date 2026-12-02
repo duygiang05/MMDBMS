@@ -12,7 +12,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 EXPECTED_GALLERY_SIZE = 1000
-GALLERY_TABLES = ("images", "features", "gallery_masks", "index_entries")
+GALLERY_TABLES = ("images", "features", "gallery_masks")
 
 
 def validate(connection: sqlite3.Connection) -> None:
@@ -24,6 +24,17 @@ def validate(connection: sqlite3.Connection) -> None:
         count = connection.execute(f"SELECT COUNT(*) FROM {table}").fetchone()[0]
         if count != EXPECTED_GALLERY_SIZE:
             raise ValueError(f"Bảng {table} có {count} hàng, cần {EXPECTED_GALLERY_SIZE}")
+    active = connection.execute("""
+        SELECT version_id,image_count,feature_count,mask_count,total_dimensions
+        FROM index_versions WHERE active=1
+    """).fetchall()
+    if len(active) != 1 or active[0][1:] != (1000, 1000, 1000, 2001):
+        raise ValueError("Cần đúng một chỉ mục v3 hoạt động với 1.000 ảnh và 2.001 chiều")
+    entries = connection.execute(
+        "SELECT COUNT(*) FROM index_entries WHERE version_id=?", (active[0][0],)
+    ).fetchone()[0]
+    if entries != EXPECTED_GALLERY_SIZE:
+        raise ValueError(f"Chỉ mục v3 hoạt động có {entries} vector, cần 1.000")
     if connection.execute("PRAGMA integrity_check").fetchone()[0] != "ok":
         raise ValueError("CSDL không qua SQLite integrity_check")
     if connection.execute("PRAGMA foreign_key_check").fetchone() is not None:
