@@ -24,6 +24,7 @@ from build_database import (
 )
 from evaluate_retrieval import main as evaluate_main  # noqa: E402
 from extract_spatial_hsv import spatial_histograms  # noqa: E402
+from preview_mask import segment_fish  # noqa: E402
 from search_fish import detect_version, extract_query, read_index  # noqa: E402
 
 
@@ -69,6 +70,28 @@ class FeatureV3Tests(unittest.TestCase):
         for index in (0, 1, 2, 3, 4, 5, 7):
             np.testing.assert_array_equal(v3[index], v1[index])
         self.assertTrue(np.isfinite(v3[6]).all())
+
+    def test_white_query_matches_gallery_mask_and_all_eight_stored_vectors(self):
+        image = ROOT / "data/images/species_101_cheilinus_chlorourus_946.png"
+        db = ROOT / "data/fish_features_v3.sqlite"
+        if not image.is_file() or not db.is_file():
+            self.skipTest("Cần ảnh mẫu và DB v3 để đối chiếu luồng kho/truy vấn")
+        images, matrices, _ = read_index(db, expected_version="v3")
+        row = next(i for i, item in enumerate(images) if item[1] == image.name)
+        with Image.open(image) as opened:
+            gallery_mask, _, _ = segment_fish(opened)
+        with tempfile.TemporaryDirectory() as temporary:
+            processed = Path(temporary)
+            with (
+                patch("search_fish.predict_alpha", side_effect=AssertionError("RMBG was called")),
+                redirect_stdout(StringIO()),
+            ):
+                vectors, _ = extract_query(image, processed, version="v3")
+            with Image.open(processed / "query_feature_mask.png") as opened:
+                query_mask = np.asarray(opened) > 0
+        np.testing.assert_array_equal(query_mask, gallery_mask)
+        for query_vector, matrix in zip(vectors, matrices):
+            np.testing.assert_array_equal(query_vector, matrix[row])
 
     def test_protected_db_paths(self):
         for path in ("data/fish_features.sqlite", "data/fish_features_v2.sqlite"):

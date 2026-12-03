@@ -46,6 +46,8 @@ CLI v3 cho phép lưu CSV và ảnh ghép để đưa vào báo cáo:
 
 CLI lưu `outputs/search/search_details.csv`, `outputs/search/search_top5.jpg` và các ảnh trung gian trong `outputs/search/preprocessed/`. Không cần xây lại SQLite để tìm kiếm.
 
+Với ảnh nền trắng, truy vấn và xây CSDL dùng chung `segment_fish()`: ngưỡng RGB 245, giữ thành phần liên thông 8 hướng lớn nhất rồi lấp lỗ. Mask được dùng trực tiếp để trích đặc trưng, không làm trơn Gaussian riêng ở nhánh truy vấn. Với cùng ảnh RGB 640 × 320, hai luồng cho cùng mask và tám vector; ảnh cần đổi kích thước hoặc nén lại có thể cho kết quả khác do pixel đầu vào thay đổi.
+
 ## Thử nghiệm đặc trưng v2 và v3
 
 DB v1 `data/fish_features.sqlite` giữ nguyên làm mốc. V2 nằm trong `data/fish_features_v2.sqlite`; v3 nằm trong `data/fish_features_v3.sqlite`. Streamlit chỉ tìm kiếm bằng v3; các bản v1/v2 vẫn dùng được qua CLI để đánh giá đối chiếu. Mỗi bản có chữ ký cấu hình riêng và chương trình từ chối trộn DB với vector truy vấn khác phiên bản.

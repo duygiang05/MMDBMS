@@ -21,7 +21,6 @@ import sys
 from functools import lru_cache
 from pathlib import Path
 
-import cv2
 import numpy as np
 from PIL import Image, ImageDraw, ImageOps
 
@@ -117,9 +116,8 @@ def extract_query(
     if background_removed:
         mask = aligned_mask > 0
     else:
+        # Use the same binary mask as the gallery feature extraction pipeline.
         mask, _, _ = segment_fish(image)
-        # JPEG noise and resizing leave isolated teeth along otherwise white edges.
-        mask = cv2.GaussianBlur(mask.astype(np.uint8) * 255, (3, 3), 0.8) >= 128
     ys, xs = np.nonzero(mask)
     bbox = (int(xs.min()), int(ys.min()), int(xs.max()) + 1, int(ys.max()) + 1)
     if processed_dir is not None:
